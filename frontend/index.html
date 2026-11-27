@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EGIC</title>
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('egic-ui-state');
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            var lang = parsed && parsed.state && parsed.state.language;
+            if (lang === 'en' || lang === 'ar') {
+              document.documentElement.lang = lang;
+              document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            }
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-[#F6F8FA] text-slate-900 antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

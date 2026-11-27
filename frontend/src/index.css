@@ -1,0 +1,36 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  --font-sans: "Cairo Variable", "Cairo", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html,
+  body,
+  button,
+  input,
+  select,
+  textarea {
+    font-family: "Cairo Variable", "Cairo", system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    background-color: #F6F8FA;
+    color: #0F172A;
+  }
+
+  .font-mono {
+    font-family: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+}
+
+.leaflet-container {
+  font-family: "Cairo Variable", "Cairo", system-ui, -apple-system, sans-serif;
+}
+
+.egic-map-pin {
+  background: transparent;
+  border: none;
+}

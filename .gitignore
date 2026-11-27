@@ -1,0 +1,18 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+# Node / Vite
+node_modules/
+dist/
+.vite/
+*.local
+
+# Environment / Secrets
+.env
+.env.*
+appsettings.Development.json
+appsettings.Local.json
