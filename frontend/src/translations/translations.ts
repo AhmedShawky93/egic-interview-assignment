@@ -7,6 +7,7 @@ export const translations: Record<
     tabCars: string;
     tabNationalId: string;
     tabLocations: string;
+    tabReports: string;
     dismiss: string;
     currencyUnit: string;
     carsHeading: string;
@@ -123,6 +124,7 @@ export const translations: Record<
     tabCars: '1. Cars & Products',
     tabNationalId: '2. National ID Reader',
     tabLocations: '3. EGIC Service Map',
+    tabReports: '4. Reports & Automation',
     dismiss: 'Dismiss',
     currencyUnit: 'EGP',
     carsHeading: 'Cars & Products Inventory',
@@ -243,6 +245,7 @@ export const translations: Record<
     tabCars: '١. السيارات والمنتجات',
     tabNationalId: '٢. قارئ البطاقة القومية',
     tabLocations: '٣. خريطة فروع EGIC',
+    tabReports: '٤. التقارير والجدولة',
     dismiss: 'إغلاق',
     currencyUnit: 'ج.م',
     carsHeading: 'إدارة السيارات والمنتجات',

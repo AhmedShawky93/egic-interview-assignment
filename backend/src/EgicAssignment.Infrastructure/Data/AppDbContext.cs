@@ -9,6 +9,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Product> Products => Set<Product>();
     public DbSet<CatalogItem> CatalogItems => Set<CatalogItem>();
     public DbSet<TraderLocation> TraderLocations => Set<TraderLocation>();
+    public DbSet<SavedReport> SavedReports => Set<SavedReport>();
+    public DbSet<ReportSchedule> ReportSchedules => Set<ReportSchedule>();
+    public DbSet<ReportScheduleRun> ReportScheduleRuns => Set<ReportScheduleRun>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -82,6 +85,60 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                 .HasMaxLength(200);
             entity.Property(l => l.Latitude).IsRequired();
             entity.Property(l => l.Longitude).IsRequired();
+        });
+
+        modelBuilder.Entity<SavedReport>(entity =>
+        {
+            entity.ToTable("SavedReports");
+            entity.HasKey(r => r.Id);
+            entity.Property(r => r.Name).IsRequired().IsUnicode().HasMaxLength(200);
+            entity.Property(r => r.DataSource).IsRequired().HasMaxLength(100);
+            entity.Property(r => r.DefinitionJson).IsRequired().IsUnicode();
+            entity.Property(r => r.CreatedAtUtc).HasDefaultValueSql("GETUTCDATE()");
+            entity.Property(r => r.UpdatedAtUtc).HasDefaultValueSql("GETUTCDATE()");
+        });
+
+        modelBuilder.Entity<ReportSchedule>(entity =>
+        {
+            entity.ToTable("ReportSchedules");
+            entity.HasKey(s => s.Id);
+            entity.Property(s => s.ReportName).IsRequired().IsUnicode().HasMaxLength(200);
+            entity.Property(s => s.DefinitionJson).IsRequired().IsUnicode();
+            entity.Property(s => s.ParameterValuesJson).IsRequired().IsUnicode();
+            entity.Property(s => s.FiltersJson).IsRequired().IsUnicode();
+            entity.Property(s => s.SortJson).IsUnicode();
+            entity.Property(s => s.OutputFormat).IsRequired().HasMaxLength(20);
+            entity.Property(s => s.Recipients).IsRequired().HasMaxLength(1000);
+            entity.Property(s => s.Subject).IsRequired().IsUnicode().HasMaxLength(300);
+            entity.Property(s => s.RunAtLocal).IsRequired().HasMaxLength(40);
+            entity.Property(s => s.TimeZone).IsRequired().HasMaxLength(100);
+            entity.Property(s => s.Repeat).IsRequired().HasMaxLength(20);
+            entity.Property(s => s.Status).IsRequired().HasMaxLength(20);
+            entity.Property(s => s.LastError).IsUnicode().HasMaxLength(2000);
+            entity.Property(s => s.HangfireJobId).HasMaxLength(150);
+            entity.Property(s => s.CreatedAtUtc).HasDefaultValueSql("GETUTCDATE()");
+
+            entity.HasOne(s => s.SavedReport)
+                .WithMany(r => r.Schedules)
+                .HasForeignKey(s => s.SavedReportId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasMany(s => s.Runs)
+                .WithOne(r => r.ReportSchedule)
+                .HasForeignKey(r => r.ReportScheduleId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ReportScheduleRun>(entity =>
+        {
+            entity.ToTable("ReportScheduleRuns");
+            entity.HasKey(r => r.Id);
+            entity.Property(r => r.TriggerType).IsRequired().HasMaxLength(30);
+            entity.Property(r => r.Status).IsRequired().HasMaxLength(20);
+            entity.Property(r => r.Recipients).IsRequired().HasMaxLength(1000);
+            entity.Property(r => r.OutputFormat).IsRequired().HasMaxLength(20);
+            entity.Property(r => r.AttachmentFileName).IsUnicode().HasMaxLength(260);
+            entity.Property(r => r.ErrorMessage).IsUnicode().HasMaxLength(2000);
         });
     }
 }

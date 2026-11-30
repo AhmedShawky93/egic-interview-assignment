@@ -1,0 +1,9 @@
+id,customer_id,order_date,category,items_count,unit_price,status
+101,1,2026-09-05,Lighting,12,2500.00,Completed
+102,2,2026-09-14,Brakes,20,1450.00,Completed
+103,1,2026-10-02,Filters,35,420.00,Completed
+104,3,2026-10-18,Batteries,8,4100.00,Completed
+105,4,2026-10-29,Lubricants,25,950.00,Pending
+106,5,2026-11-06,Lighting,15,2500.00,Completed
+107,2,2026-11-12,Batteries,10,4100.00,Completed
+108,5,2026-11-21,Suspension,6,3200.00,Completed

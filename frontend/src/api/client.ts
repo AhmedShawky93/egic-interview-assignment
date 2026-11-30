@@ -6,17 +6,27 @@ import type {
   CreateCatalogItemInput,
   CreateProductInput,
   CreateTraderLocationInput,
+  DataSourceSchema,
+  ExecuteReportInput,
+  ExportReportInput,
   NationalIdResult,
   Product,
+  PromptTemplateResponse,
+  ReportExecutionResult,
+  ReportScheduleItem,
+  ReportScheduleRunItem,
   ResolvedCoordinates,
+  SavedReportItem,
   TraderLocation,
   UpdateCarInput,
   UpdateProductInput,
+  UpsertReportScheduleInput,
+  ValidateReportResponse,
 } from '../types/api';
 
 export const apiClient = axios.create({
   baseURL: '/api',
-  timeout: 30000,
+  timeout: 45000,
 });
 
 export const carsApi = {
@@ -94,5 +104,107 @@ export const nationalIdApi = {
   }): Promise<NationalIdResult> => {
     const { data } = await apiClient.post<NationalIdResult>('/national-id/parse', payload);
     return data;
+  },
+};
+
+export const reportsApi = {
+  getDataSources: async (): Promise<DataSourceSchema[]> => {
+    const { data } = await apiClient.get<DataSourceSchema[]>('/reports/data-sources');
+    return data;
+  },
+  getPromptTemplate: async (dataSource: string): Promise<PromptTemplateResponse> => {
+    const { data } = await apiClient.get<PromptTemplateResponse>(
+      `/reports/prompt-template/${encodeURIComponent(dataSource)}`
+    );
+    return data;
+  },
+  validate: async (rawDefinition: string): Promise<ValidateReportResponse> => {
+    const { data } = await apiClient.post<ValidateReportResponse>('/reports/validate', {
+      rawDefinition,
+    });
+    return data;
+  },
+  execute: async (payload: ExecuteReportInput): Promise<ReportExecutionResult> => {
+    const { data } = await apiClient.post<ReportExecutionResult>('/reports/execute', payload);
+    return data;
+  },
+  exportFile: async (payload: ExportReportInput): Promise<void> => {
+    const response = await apiClient.post('/reports/export', payload, {
+      responseType: 'blob',
+    });
+
+    const disposition = (response.headers['content-disposition'] as string | undefined) ?? '';
+    const fileMatch = disposition.match(/filename\*?=(?:UTF-8'')?["']?([^"';]+)["']?/i);
+    const ext = payload.format === 'excel' ? 'xlsx' : payload.format;
+    const fileName = fileMatch ? decodeURIComponent(fileMatch[1]) : `report.${ext}`;
+
+    const blobUrl = URL.createObjectURL(response.data as Blob);
+    const link = document.createElement('a');
+    link.href = blobUrl;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(blobUrl);
+  },
+  getLibrary: async (): Promise<SavedReportItem[]> => {
+    const { data } = await apiClient.get<SavedReportItem[]>('/reports/library');
+    return data;
+  },
+  saveToLibrary: async (rawDefinition: string, name?: string): Promise<SavedReportItem> => {
+    const { data } = await apiClient.post<SavedReportItem>('/reports/library', {
+      rawDefinition,
+      name,
+    });
+    return data;
+  },
+  renameInLibrary: async (id: number, name: string): Promise<SavedReportItem> => {
+    const { data } = await apiClient.put<SavedReportItem>(`/reports/library/${id}/rename`, {
+      name,
+    });
+    return data;
+  },
+  duplicateInLibrary: async (id: number): Promise<SavedReportItem> => {
+    const { data } = await apiClient.post<SavedReportItem>(`/reports/library/${id}/duplicate`);
+    return data;
+  },
+  deleteFromLibrary: async (id: number): Promise<void> => {
+    await apiClient.delete(`/reports/library/${id}`);
+  },
+  getSchedules: async (): Promise<ReportScheduleItem[]> => {
+    const { data } = await apiClient.get<ReportScheduleItem[]>('/reports/schedules');
+    return data;
+  },
+  createSchedule: async (payload: UpsertReportScheduleInput): Promise<ReportScheduleItem> => {
+    const { data } = await apiClient.post<ReportScheduleItem>('/reports/schedules', payload);
+    return data;
+  },
+  updateSchedule: async (
+    id: number,
+    payload: UpsertReportScheduleInput
+  ): Promise<ReportScheduleItem> => {
+    const { data } = await apiClient.put<ReportScheduleItem>(`/reports/schedules/${id}`, payload);
+    return data;
+  },
+  pauseSchedule: async (id: number): Promise<ReportScheduleItem> => {
+    const { data } = await apiClient.post<ReportScheduleItem>(`/reports/schedules/${id}/pause`);
+    return data;
+  },
+  resumeSchedule: async (id: number): Promise<ReportScheduleItem> => {
+    const { data } = await apiClient.post<ReportScheduleItem>(`/reports/schedules/${id}/resume`);
+    return data;
+  },
+  sendTestNow: async (id: number): Promise<ReportScheduleRunItem> => {
+    const { data } = await apiClient.post<ReportScheduleRunItem>(
+      `/reports/schedules/${id}/send-now`
+    );
+    return data;
+  },
+  retrySchedule: async (id: number): Promise<ReportScheduleRunItem> => {
+    const { data } = await apiClient.post<ReportScheduleRunItem>(`/reports/schedules/${id}/retry`);
+    return data;
+  },
+  deleteSchedule: async (id: number): Promise<void> => {
+    await apiClient.delete(`/reports/schedules/${id}`);
   },
 };

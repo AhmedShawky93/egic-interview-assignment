@@ -1,10 +1,11 @@
-import { CarFront, CreditCard, Globe, MapPin } from 'lucide-react';
+import { BarChart3, CarFront, CreditCard, Globe, MapPin } from 'lucide-react';
 import egicLogo from './assets/logo.png';
 import { translations } from './translations/translations';
 import { useUiStore, type ActiveTab } from './store/useUiStore';
 import { CarsProductsPage } from './features/cars/CarsProductsPage';
 import { NationalIdReaderPage } from './features/national-id/NationalIdReaderPage';
 import { LocationsMapPage } from './features/locations/LocationsMapPage';
+import { ReportingAutomationPage } from './features/reports/ReportingAutomationPage';
 
 export function App() {
   const language = useUiStore((s) => s.language);
@@ -18,6 +19,7 @@ export function App() {
     { id: 'cars', label: t.tabCars, icon: <CarFront className="h-4 w-4" /> },
     { id: 'national-id', label: t.tabNationalId, icon: <CreditCard className="h-4 w-4" /> },
     { id: 'locations', label: t.tabLocations, icon: <MapPin className="h-4 w-4" /> },
+    { id: 'reports', label: t.tabReports, icon: <BarChart3 className="h-4 w-4" /> },
   ];
 
   return (
@@ -84,6 +86,7 @@ export function App() {
         {activeTab === 'cars' && <CarsProductsPage />}
         {activeTab === 'national-id' && <NationalIdReaderPage />}
         {activeTab === 'locations' && <LocationsMapPage />}
+        {activeTab === 'reports' && <ReportingAutomationPage />}
       </main>
     </div>
   );

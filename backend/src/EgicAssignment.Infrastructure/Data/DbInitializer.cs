@@ -16,7 +16,15 @@ public static class DbInitializer
                 Name = "شيفورلية دبابة",
                 PlateLetters = "ن ق ل",
                 PlateNumbers = "4825",
-                Products = new List<Product>()
+                Products = new List<Product>
+                {
+                    new()
+                    {
+                        Name = "كشافات زينون",
+                        Quantity = 2,
+                        UnitPrice = 2500.00m
+                    }
+                }
             });
         }
 
@@ -52,6 +60,110 @@ public static class DbInitializer
             };
 
             context.TraderLocations.AddRange(locations);
+        }
+
+        if (!await context.SavedReports.AnyAsync(cancellationToken))
+        {
+            const string sampleCarsReport = """
+                {
+                  "name": "Car totals by product",
+                  "dataSource": "cars_db",
+                  "query": "SELECT c.Name AS car, p.Name AS product, p.Quantity AS quantity, p.UnitPrice AS unitPrice, (p.Quantity * p.UnitPrice) AS subtotal FROM Cars c JOIN Products p ON p.CarId = c.Id WHERE c.Id IN (:cars) AND p.Quantity >= :minQty",
+                  "parameters": [
+                    {
+                      "name": "cars",
+                      "label": "Cars",
+                      "type": "multiselect",
+                      "optionsQuery": "SELECT Id, Name FROM Cars",
+                      "default": "all",
+                      "required": false
+                    },
+                    {
+                      "name": "minQty",
+                      "label": "Minimum quantity",
+                      "type": "number",
+                      "default": 1,
+                      "required": false
+                    }
+                  ],
+                  "columns": [
+                    { "key": "car", "label": "Car", "type": "text" },
+                    { "key": "product", "label": "Product", "type": "text" },
+                    { "key": "quantity", "label": "Quantity", "type": "number" },
+                    { "key": "unitPrice", "label": "Unit Price", "type": "currency" },
+                    { "key": "subtotal", "label": "Subtotal", "type": "currency" }
+                  ],
+                  "filters": [],
+                  "sort": [
+                    { "column": "subtotal", "direction": "desc" }
+                  ],
+                  "totals": [
+                    { "column": "subtotal", "function": "sum", "groupBy": "car" }
+                  ],
+                  "output": { "format": "pdf", "aiSummary": true },
+                  "schedule": {
+                    "recipients": ["manager@example.com"],
+                    "subject": "Weekly car totals",
+                    "runAt": "2026-12-07T09:00",
+                    "timeZone": "Africa/Cairo",
+                    "repeat": "weekly"
+                  }
+                }
+                """;
+
+            const string sampleOrdersReport = """
+                {
+                  "name": "Customer orders revenue summary",
+                  "dataSource": "orders_demo",
+                  "query": "SELECT c.name AS customer, c.city AS city, c.segment AS segment, o.order_date AS orderDate, o.category AS category, o.items_count AS itemsCount, (o.items_count * o.unit_price) AS orderTotal, o.status AS status FROM orders o JOIN customers c ON o.customer_id = c.id WHERE o.items_count >= :minItems",
+                  "parameters": [
+                    {
+                      "name": "minItems",
+                      "label": "Minimum items",
+                      "type": "number",
+                      "default": 5,
+                      "required": false
+                    }
+                  ],
+                  "columns": [
+                    { "key": "customer", "label": "Customer", "type": "text" },
+                    { "key": "city", "label": "City", "type": "text" },
+                    { "key": "segment", "label": "Segment", "type": "text" },
+                    { "key": "orderDate", "label": "Order Date", "type": "date" },
+                    { "key": "category", "label": "Category", "type": "text" },
+                    { "key": "itemsCount", "label": "Items", "type": "number" },
+                    { "key": "orderTotal", "label": "Order Total", "type": "currency" },
+                    { "key": "status", "label": "Status", "type": "text" }
+                  ],
+                  "filters": [],
+                  "sort": [
+                    { "column": "orderDate", "direction": "desc" }
+                  ],
+                  "totals": [
+                    { "column": "orderTotal", "function": "sum", "groupBy": "customer" },
+                    { "column": "orderTotal", "function": "avg" }
+                  ],
+                  "output": { "format": "excel", "aiSummary": true }
+                }
+                """;
+
+            context.SavedReports.AddRange(
+                new SavedReport
+                {
+                    Name = "Car totals by product",
+                    DataSource = "cars_db",
+                    DefinitionJson = sampleCarsReport,
+                    CreatedAtUtc = DateTime.UtcNow,
+                    UpdatedAtUtc = DateTime.UtcNow
+                },
+                new SavedReport
+                {
+                    Name = "Customer orders revenue summary",
+                    DataSource = "orders_demo",
+                    DefinitionJson = sampleOrdersReport,
+                    CreatedAtUtc = DateTime.UtcNow,
+                    UpdatedAtUtc = DateTime.UtcNow
+                });
         }
 
         await context.SaveChangesAsync(cancellationToken);

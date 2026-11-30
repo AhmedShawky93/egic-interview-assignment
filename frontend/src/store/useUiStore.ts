@@ -3,7 +3,7 @@ import { persist } from 'zustand/middleware';
 import type { NationalIdResult } from '../types/api';
 
 export type Language = 'en' | 'ar';
-export type ActiveTab = 'cars' | 'national-id' | 'locations';
+export type ActiveTab = 'cars' | 'national-id' | 'locations' | 'reports';
 
 export interface SavedNationalIdSession {
   previewDataUrl: string | null;
@@ -72,6 +72,23 @@ export const useUiStore = create<UiState>()(
     }),
     {
       name: 'egic-ui-state',
+      version: 2,
+      // Privacy compliance: National ID images and 14-digit numbers are kept in memory only and never persisted to storage.
+      partialize: (state) => ({
+        language: state.language,
+        activeTab: state.activeTab,
+        selectedLocationId: state.selectedLocationId,
+        locationSearchQuery: state.locationSearchQuery,
+      }),
+      migrate: (persisted: unknown) => {
+        const prev = (persisted as Partial<UiState> | undefined) ?? {};
+        return {
+          language: prev.language ?? 'ar',
+          activeTab: prev.activeTab ?? 'cars',
+          selectedLocationId: prev.selectedLocationId ?? null,
+          locationSearchQuery: prev.locationSearchQuery ?? '',
+        };
+      },
       onRehydrateStorage: () => (state) => {
         if (state) {
           applyDocumentDirection(state.language);

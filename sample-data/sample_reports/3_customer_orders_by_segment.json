@@ -1,0 +1,44 @@
+{
+  "name": "Customer orders revenue by segment",
+  "dataSource": "orders_demo",
+  "query": "SELECT c.name AS customer, c.city AS city, c.segment AS segment, o.order_date AS orderDate, o.category AS category, o.items_count AS itemsCount, o.unit_price AS unitPrice, (o.items_count * o.unit_price) AS orderTotal, o.status AS status FROM orders o JOIN customers c ON o.customer_id = c.id WHERE c.id IN (:customers) AND o.items_count >= :minItems",
+  "parameters": [
+    {
+      "name": "customers",
+      "label": "Customers",
+      "type": "multiselect",
+      "optionsQuery": "SELECT id, name FROM customers",
+      "default": "all",
+      "required": false
+    },
+    {
+      "name": "minItems",
+      "label": "Minimum Items",
+      "type": "number",
+      "default": 5,
+      "required": false
+    }
+  ],
+  "columns": [
+    { "key": "customer", "label": "Customer", "type": "text" },
+    { "key": "city", "label": "City", "type": "text" },
+    { "key": "segment", "label": "Segment", "type": "text" },
+    { "key": "orderDate", "label": "Order Date", "type": "date" },
+    { "key": "category", "label": "Category", "type": "text" },
+    { "key": "itemsCount", "label": "Items", "type": "number" },
+    { "key": "unitPrice", "label": "Unit Price", "type": "currency" },
+    { "key": "orderTotal", "label": "Order Total", "type": "currency" },
+    { "key": "status", "label": "Status", "type": "text" }
+  ],
+  "filters": [
+    { "column": "status", "operator": "equals", "value": "Completed" }
+  ],
+  "sort": [
+    { "column": "orderTotal", "direction": "desc" }
+  ],
+  "totals": [
+    { "column": "orderTotal", "function": "sum", "groupBy": "segment" },
+    { "column": "orderTotal", "function": "max" }
+  ],
+  "output": { "format": "excel", "aiSummary": true }
+}

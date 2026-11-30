@@ -109,6 +109,13 @@ public static partial class EgyptianNationalIdParser
         return sb.ToString();
     }
 
+    // Egyptian National ID format (14 digits): C YY MM DD GG SSS G Z
+    // [0]    C    : Century code ('2' = 1900-1999, '3' = 2000-2099)
+    // [1..6] YYMMDD: Date of birth (year, month, day)
+    // [7..8] GG   : Birth governorate code (01 Cairo .. 88 Born Abroad)
+    // [9..11] SSS : Daily registration serial within governorate
+    // [12]   G    : Gender digit (13th digit: odd = Male, even = Female)
+    // [13]   Z    : Civil registry check digit (0-9)
     public static NationalIdResultDto Parse(
         string? rawId,
         string? extractedName = null,

@@ -1,0 +1,31 @@
+{
+  "name": "Quick catalog parts above minimum price",
+  "dataSource": "cars_db",
+  "query": "SELECT NameEn AS partNameEn, NameAr AS partNameAr, DefaultQuantity AS defaultQty, UnitPrice AS unitPrice, (DefaultQuantity * UnitPrice) AS estimatedLineValue, CreatedAtUtc AS addedDate FROM CatalogItems WHERE UnitPrice >= :minPrice",
+  "parameters": [
+    {
+      "name": "minPrice",
+      "label": "Minimum Unit Price (EGP)",
+      "type": "number",
+      "default": 100,
+      "required": false
+    }
+  ],
+  "columns": [
+    { "key": "partNameEn", "label": "Part (EN)", "type": "text" },
+    { "key": "partNameAr", "label": "Part (AR)", "type": "text" },
+    { "key": "defaultQty", "label": "Default Qty", "type": "number" },
+    { "key": "unitPrice", "label": "Unit Price", "type": "currency" },
+    { "key": "estimatedLineValue", "label": "Line Value", "type": "currency" },
+    { "key": "addedDate", "label": "Created Date", "type": "date" }
+  ],
+  "filters": [],
+  "sort": [
+    { "column": "unitPrice", "direction": "desc" }
+  ],
+  "totals": [
+    { "column": "unitPrice", "function": "avg" },
+    { "column": "estimatedLineValue", "function": "sum" }
+  ],
+  "output": { "format": "csv", "aiSummary": true }
+}

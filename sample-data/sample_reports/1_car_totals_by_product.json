@@ -1,0 +1,44 @@
+{
+  "name": "Car totals by product",
+  "dataSource": "cars_db",
+  "query": "SELECT c.Name AS car, p.Name AS product, p.Quantity AS quantity, p.UnitPrice AS unitPrice, (p.Quantity * p.UnitPrice) AS subtotal FROM Cars c JOIN Products p ON p.CarId = c.Id WHERE c.Id IN (:cars) AND p.Quantity >= :minQty",
+  "parameters": [
+    {
+      "name": "cars",
+      "label": "Cars",
+      "type": "multiselect",
+      "optionsQuery": "SELECT Id, Name FROM Cars",
+      "default": "all",
+      "required": false
+    },
+    {
+      "name": "minQty",
+      "label": "Minimum quantity",
+      "type": "number",
+      "default": 1,
+      "required": false
+    }
+  ],
+  "columns": [
+    { "key": "car", "label": "Car", "type": "text" },
+    { "key": "product", "label": "Product", "type": "text" },
+    { "key": "quantity", "label": "Quantity", "type": "number" },
+    { "key": "unitPrice", "label": "Unit Price", "type": "currency" },
+    { "key": "subtotal", "label": "Subtotal", "type": "currency" }
+  ],
+  "filters": [],
+  "sort": [
+    { "column": "subtotal", "direction": "desc" }
+  ],
+  "totals": [
+    { "column": "subtotal", "function": "sum", "groupBy": "car" }
+  ],
+  "output": { "format": "pdf", "aiSummary": true },
+  "schedule": {
+    "recipients": ["manager@example.com"],
+    "subject": "Weekly car totals",
+    "runAt": "2026-12-07T09:00",
+    "timeZone": "Africa/Cairo",
+    "repeat": "weekly"
+  }
+}
